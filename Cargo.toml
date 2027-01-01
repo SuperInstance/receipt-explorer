@@ -13,7 +13,7 @@
 edition = "2021"
 rust-version = "1.70"
 name = "receipt-explorer"
-version = "0.1.0"
+version = "0.2.0"
 build = false
 publish = true
 autolib = false
@@ -60,6 +60,10 @@ name = "kill"
 path = "tests/kill.rs"
 
 [[test]]
+name = "persist"
+path = "tests/persist.rs"
+
+[[test]]
 name = "reconstruct"
 path = "tests/reconstruct.rs"
 
@@ -68,10 +72,10 @@ name = "vacuity"
 path = "tests/vacuity.rs"
 
 [dependencies.determinism-harness]
-version = "0.1.1"
+version = "=0.1.1"
 
 [dependencies.honest-core]
-version = "0.1.2"
+version = "=0.1.2"
 
 [dependencies.receipt-ledger]
-version = "0.1.0"
+version = "=0.2.0"

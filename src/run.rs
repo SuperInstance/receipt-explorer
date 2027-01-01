@@ -140,6 +140,25 @@ impl RunBuilder {
     }
 }
 
+impl Run {
+    /// Rebuild a run from a decoded ledger and the bodies it commits to.
+    pub(crate) fn from_parts(ledger: Ledger, payloads: Vec<Option<Vec<u8>>>) -> Self {
+        Run { ledger, payloads }
+    }
+
+    /// The persisted RLDG image of this run's chain.
+    ///
+    /// Payload bodies are not in the image. The anchor stays out of band.
+    pub fn image(&self) -> Vec<u8> {
+        self.ledger.to_bytes()
+    }
+
+    /// The RLAN anchor sidecar for this run.
+    pub fn anchor_sidecar(&self) -> [u8; receipt_ledger::ANCHOR_LEN] {
+        receipt_ledger::anchor_to_bytes(&self.ledger.anchor())
+    }
+}
+
 /// A chain of receipts together with the payload bodies it commits to.
 #[derive(Clone, Debug)]
 pub struct Run {

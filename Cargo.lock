@@ -16,7 +16,7 @@ checksum = "1fadb8ae8566dec99ffaa2a59133844d53e8469182cc49fe32cc7471af01001f"
 
 [[package]]
 name = "receipt-explorer"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "determinism-harness",
  "honest-core",
@@ -25,9 +25,9 @@ dependencies = [
 
 [[package]]
 name = "receipt-ledger"
-version = "0.1.0"
+version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d42a524677e6b314a61ea4e7c363b38bb6533e1f78ebdb1f578be5812005f4c3"
+checksum = "f25cc6a971ff1c4c620f8876531de62ddb882d1da616e8763c4882409bc24269"
 dependencies = [
  "honest-core",
  "weight-journal",

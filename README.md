@@ -107,12 +107,38 @@ match tampered.state_at(0) {
 The chain itself is checked too: edit a stored receipt in place and the
 chain names the receipt you edited.
 
+## A persisted image
+
+A chain can be handed over as the bytes `Ledger::to_bytes` wrote. The
+explorer decodes that image before it trusts anything in it. A decode
+fault that belongs to a record names the exact index.
+
+The anchor is not in the image. Without an anchor sidecar, a chain that
+is only internally consistent is reported `OK-UNANCHORED`. With a matching
+sidecar, it is reported anchored. A stored verdict is rendered only after
+that check.
+
+```rust
+use receipt_explorer::{explore_image, Payload, RunBuilder, Verdict};
+
+let mut payload = Payload::new();
+payload.cell_write(7, 42);
+let mut builder = RunBuilder::new();
+builder
+    .push("scout", "move-cell", &payload.encode(), Verdict::Accept, 1, None)
+    .unwrap();
+let run = builder.build();
+let report = explore_image(&run.image());
+assert_eq!(report.status, "OK-UNANCHORED");
+assert!(report.render().contains("records 1/1"));
+```
+
 ## What it is made of
 
 No third-party crates. It is built from three published crates of ours:
 
-- `receipt-ledger` — the hash-chained ledger of receipts, and the check
-  that names the first bad record;
+- `receipt-ledger` 0.2.0 — the hash-chained ledger of receipts, the check
+  that names the first bad record, and strict decode of a persisted image;
 - `honest-core` — the closed vocabulary of decisions, so a refusal is
   always one of the known kinds;
 - `determinism-harness` — the replay harness whose fingerprint comparison
@@ -127,7 +153,7 @@ agree on the vocabulary agree on the bytes.
 
 ```toml
 [dependencies]
-receipt-explorer = "0.1.0"
+receipt-explorer = "0.2.0"
 ```
 
 Minimum supported Rust version: 1.70. Edition 2021. No unsafe code.

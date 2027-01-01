@@ -29,6 +29,11 @@
 //! match the digest on the chain. A body that does not match is not
 //! out-of-band data, it is a fault, and the fault names the receipt.
 //!
+//! A persisted RLDG image can be explored the same way. Decode happens
+//! first. A record fault names the exact index. Without an anchor sidecar
+//! the chain status is `OK-UNANCHORED`. A stored verdict is rendered only
+//! after that re-derivation.
+//!
 //! ## Example
 //!
 //! ```
@@ -62,12 +67,18 @@
 #![warn(missing_docs)]
 
 pub mod diff;
+pub mod explore;
 pub mod payload;
 pub mod replay;
 pub mod run;
 pub mod world;
 
 pub use diff::{compare, diff, DiffReport, DivergedField, Divergence};
+pub use explore::{
+    explore_image, explore_image_with_anchor, explore_image_with_genesis,
+    explore_image_with_genesis_and_anchor, render_checked_verdicts, run_from_image,
+    run_from_image_with_genesis, ExploreError, ExploreReport,
+};
 pub use payload::{
     payload_digest, Payload, PayloadError, PayloadKind, PayloadRecord, TAG as PAYLOAD_TAG,
 };

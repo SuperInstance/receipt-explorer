@@ -237,3 +237,110 @@ build.
   See `DISCOVERY.md` §5.
 - That the two mechanisms can disagree in some case not planted here. Every
   planted case agrees; that is evidence, not proof.
+
+---
+
+# receipt-explorer 0.2.0 — persisted-image exploration
+
+The 0.1.0 kill text above stays frozen. This section records the 0.2.0
+battery. Kill text for 0.2.0 lives in `PRE-REGISTRATION-0.2.0.md` and was
+not edited after the first measurement.
+
+## 0. Pre-registration
+
+`PRE-REGISTRATION-0.2.0.md` sha256
+`e5a7a01b595dbe6632ac035de91054c7879dfca7a0d561160e6d19fd2fdbedc9`,
+frozen 2027-01-01T02:27:06Z before any crate test of this battery ran.
+Hash re-checked after the run: unchanged. Kill text was not re-tuned.
+
+## 1. Gates `[measured]`
+
+| gate | result |
+|---|---|
+| `cargo test --locked` stable 1.99.1 | **69/69** passed (11 unit, 6 determinism, 3 genesis, 5 golden, 12 kill, 9 persist, 7 reconstruct, 11 vacuity, 5 doctest) |
+| 0.1.0 suite re-fire | **59/59** (11 unit, 6 determinism, 3 genesis, 5 golden, 12 kill, 7 reconstruct, 11 vacuity, 4 original doctests) |
+| `cargo +1.70.0 test --locked` | **69/69** passed, same split |
+| `cargo +1.101.0 clippy --all-targets --locked -- -D warnings` | clean |
+| `cargo fmt --check` | clean |
+| `#![forbid(unsafe_code)]` | present |
+| third-party crates | 0; tree is receipt-ledger 0.2.0, honest-core 0.1.2, determinism-harness 0.1.1, weight-journal 0.1.2 |
+
+The lockfile is version 3, generated with cargo 1.70. `cargo +1.70.0 test
+--locked` read it. The pre-registered lock-aside procedure was not used.
+Lock sha256 after the MSRV run:
+`fe9a3a81c1f655c7b3cfd459a90177c2781189e7e94909bda41064a364bfcad1`.
+
+Caret pins on honest-core would have been able to select a later 0.1.x.
+The measured manifest uses exact pins `receipt-ledger =0.2.0`,
+`honest-core =0.1.2`, `determinism-harness =0.1.1`.
+
+Existing 0.1.0 sources `src/diff.rs`, `src/payload.rs`, `src/replay.rs`,
+`src/world.rs`, and the 0.1.0 test files are byte-identical to the
+published 0.1.0 tarball. `src/run.rs` gained `image`, `anchor_sidecar`,
+and crate-private `from_parts`. Existing `audit_text`, verdict phrases,
+and goldens stayed byte-identical.
+
+## 2. Plants `[measured]`
+
+Fixture: the five-receipt sample from `tests/common/mod.rs`, default
+genesis. Image is `Run::image()`. Sidecar is `Run::anchor_sidecar()`.
+
+| ID | observed |
+|---|---|
+| P1 | `chain OK-UNANCHORED; records 5/5; internally consistent; no anchor was supplied`. Decoded run root equals the in-memory sample root. `audit_text(4)` equals the in-memory audit text. |
+| P2 | `chain ANCHORED; records 5/5; chain matches the supplied anchor` |
+| P3 | named/planted **5/5**. Each head flip refused and named that record. Record 2 render: `chain REFUSED; records 0/0; persisted image refused: record 2 stored head does not match the chain` then `record 2` |
+| P4 | seed `0xE7010001`, 64 flips. refused/flips **64/64**. accepted_as_original/flips **0/64** |
+| P5 | rewrite with receipt 2 timestamp 301. Without the original sidecar: `OK-UNANCHORED`, records 5/5. With the original sidecar: `REFUSED`, `end of log does not match the anchor: FinalHead` |
+| P6 | tampered record 2 refused: `persisted image refused: record 2 stored head does not match the chain`. No `checked verdict` line |
+| P7 | clean image, bodies supplied: `receipt 0: checked verdict ACCEPT` through `receipt 4: checked verdict ACCEPT`, with `receipt 3: checked verdict REFUSE-STALE`. A swapped body at receipt 1 refused and named index 1 |
+| P8 | in-memory `audit_text(4)` still contains `ACCEPT` and `REFUSE-STALE`. The pinned golden in `tests/golden.rs` re-fired byte-identical |
+
+P1 render, verbatim:
+
+```text
+chain OK-UNANCHORED; records 5/5; internally consistent; no anchor was supplied
+```
+
+P5 with the original sidecar, verbatim:
+
+```text
+chain REFUSED; records 0/0; persisted chain refused: end of log does not match the anchor: FinalHead
+```
+
+The refusal prints `records 0/0` because decode of the rewritten image
+succeeds and the later anchor check fails before a checked count is
+reported. The denominator is still printed.
+
+## 3. Kill status
+
+| kill | observed |
+|---|---|
+| 1. 0.1.0 suite not 59/59, or an in-memory golden or verdict phrase changes | **NOT TRIGGERED** (59/59; goldens held) |
+| 2. P3 tampered image accepted, or refusal does not name the exact index | **NOT TRIGGERED** (named/planted 5/5) |
+| 3. seeded flip accepted as the original chain, or denominator not printed | **NOT TRIGGERED** (accepted_as_original/flips 0/64; refused/flips 64/64) |
+| 4. rewritten image fails to report `OK-UNANCHORED` without the original anchor, or is accepted with it | **NOT TRIGGERED** |
+| 5. refused image renders a stored verdict as a successful check | **NOT TRIGGERED** |
+| 6. kill text or expected-verdict table edited after the first measurement | **NOT TRIGGERED** |
+
+## 4. What stayed `[design]`
+
+- Payload bodies inside the RLDG image. The image carries digests. Bodies
+  stay caller-supplied.
+- Recovering genesis from the image. Genesis is not in the RLDG image or
+  the RLAN sidecar. The default path uses receipt-ledger default genesis.
+  A caller with other genesis bytes uses the `*_with_genesis` entry points.
+- A signature over the image or the sidecar.
+- Alignment-aware diffing.
+- In-memory `Run::verify()` still returns the ledger outcome. The 0.1.0
+  tests only check that it succeeds. Persisted-image exploration is the
+  path that reports `OK-UNANCHORED` rather than a plain OK.
+
+## 5. What this run does not show
+
+- crates.io reverse dependencies of receipt-explorer: **0**. No consumer
+  tree was re-gated.
+- That a flip which still decodes to a different valid chain is refused.
+  The frozen P4 rule allows a flip that decodes to a different root. The
+  measured campaign refused 64/64, so that allowance was not used.
+- Signature forgery or a second preimage of the chain head.
