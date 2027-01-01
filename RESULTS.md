@@ -73,12 +73,12 @@ to say WHERE a run went wrong, which is the only reason it exists.
   first-divergence comparator the explorer's own diff is checked against.
 - Zero third-party dependencies beyond our own crates.
   `forbid(unsafe_code)`, `warn(missing_docs)`, MSRV 1.70, edition 2021,
-  `publish = false`.
+  `publish = false` at the build session; subsequently published on crates.io (max 0.2.0 at this prose correction).
 
 ## Name availability
 
 `receipt-explorer` verified FREE on crates.io at build time (2026-12-30:
-`crates.io/api/v1/crates/receipt-explorer` -> HTTP 404).
+`crates.io/api/v1/crates/receipt-explorer` -> HTTP 404). Subsequently published on crates.io (max 0.2.0 at this prose correction).
 
 ---
 
@@ -211,7 +211,7 @@ before the decision was made. It **is** published, so the "compose by
 version" branch applies and the "map without depending" branch does not.
 
 Zero third-party dependencies. `forbid(unsafe_code)`, `warn(missing_docs)`,
-MSRV 1.70, edition 2021, `publish = false`.
+MSRV 1.70, edition 2021, `publish = false` at that session; subsequently published on crates.io (max 0.2.0 at this prose correction).
 
 ## 7. Name `[measured]`
 
@@ -221,6 +221,8 @@ header, before and after the build:
 ```
 GET https://crates.io/api/v1/crates/receipt-explorer   ->  HTTP 404
 ```
+
+The dated HTTP 404 stays. Subsequently published on crates.io (max 0.2.0 at this prose correction).
 
 HTTP 404 is crates.io's answer for a name that does not exist, so the name
 is **free**. Checked twice, on 2026-12-30 and again at the end of this
